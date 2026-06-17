@@ -1,0 +1,150 @@
+version: '3.9'
+
+services:
+  # PostgreSQL Database
+  postgres:
+    image: postgres:15-alpine
+    container_name: taskflow_postgres
+    environment:
+      POSTGRES_DB: taskflow_db
+      POSTGRES_USER: taskflow_user
+      POSTGRES_PASSWORD: secure_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskflow_user -d taskflow_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis
+  redis:
+    image: redis:7-alpine
+    container_name: taskflow_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Django Web Server
+  web:
+    build: .
+    container_name: taskflow_web
+    command: sh -c "python manage.py migrate && python manage.py runserver 0.0.0.0:8000"
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: "django-insecure-your-secret-key-here"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,web"
+      DB_ENGINE: "django.db.backends.postgresql"
+      DB_NAME: "taskflow_db"
+      DB_USER: "taskflow_user"
+      DB_PASSWORD: "secure_password"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      REDIS_URL: "redis://redis:6379/0"
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://redis:6379/1"
+      JWT_SECRET_KEY: "your-jwt-secret-key"
+      JWT_ALGORITHM: "HS256"
+      JWT_EXPIRATION_HOURS: "24"
+      CELERY_TASK_TIME_LIMIT: "300"
+      CELERY_TASK_SOFT_TIME_LIMIT: "250"
+      MAX_RETRIES: "3"
+      LOG_LEVEL: "INFO"
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - taskflow_network
+
+  # Celery Worker
+  celery_worker:
+    build: .
+    container_name: taskflow_celery_worker
+    command: celery -A config worker --loglevel=info --concurrency=4
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: "django-insecure-your-secret-key-here"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,web"
+      DB_ENGINE: "django.db.backends.postgresql"
+      DB_NAME: "taskflow_db"
+      DB_USER: "taskflow_user"
+      DB_PASSWORD: "secure_password"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      REDIS_URL: "redis://redis:6379/0"
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://redis:6379/1"
+      JWT_SECRET_KEY: "your-jwt-secret-key"
+      JWT_ALGORITHM: "HS256"
+      JWT_EXPIRATION_HOURS: "24"
+      CELERY_TASK_TIME_LIMIT: "300"
+      CELERY_TASK_SOFT_TIME_LIMIT: "250"
+      MAX_RETRIES: "3"
+      LOG_LEVEL: "INFO"
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    depends_on:
+      - postgres
+      - redis
+      - web
+    networks:
+      - taskflow_network
+
+  # Celery Beat (Scheduler)
+  celery_beat:
+    build: .
+    container_name: taskflow_celery_beat
+    command: celery -A config beat --loglevel=info
+    environment:
+      DEBUG: "True"
+      SECRET_KEY: "django-insecure-your-secret-key-here"
+      ALLOWED_HOSTS: "localhost,127.0.0.1,web"
+      DB_ENGINE: "django.db.backends.postgresql"
+      DB_NAME: "taskflow_db"
+      DB_USER: "taskflow_user"
+      DB_PASSWORD: "secure_password"
+      DB_HOST: "postgres"
+      DB_PORT: "5432"
+      REDIS_URL: "redis://redis:6379/0"
+      CELERY_BROKER_URL: "redis://redis:6379/0"
+      CELERY_RESULT_BACKEND: "redis://redis:6379/1"
+      JWT_SECRET_KEY: "your-jwt-secret-key"
+      JWT_ALGORITHM: "HS256"
+      JWT_EXPIRATION_HOURS: "24"
+      CELERY_TASK_TIME_LIMIT: "300"
+      CELERY_TASK_SOFT_TIME_LIMIT: "250"
+      MAX_RETRIES: "3"
+      LOG_LEVEL: "INFO"
+    volumes:
+      - .:/app
+      - ./logs:/app/logs
+    depends_on:
+      - postgres
+      - redis
+      - web
+    networks:
+      - taskflow_network
+
+volumes:
+  postgres_data:
+  redis_data:
+
+networks:
+  taskflow_network:
+    driver: bridge

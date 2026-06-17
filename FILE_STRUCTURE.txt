@@ -1,0 +1,214 @@
+TaskFlow/
+│
+├── 📚 DOCUMENTATION FILES (Read these first!)
+│   ├── INDEX.md ......................... Project navigation guide
+│   ├── README.md ........................ Full project documentation
+│   ├── SETUP_GUIDE.md .................. Installation & setup instructions
+│   ├── API_DOCUMENTATION.md ............ Complete API reference with examples
+│   ├── ARCHITECTURE.md ................. System design & diagrams
+│   ├── CONTRIBUTING.md ................. Development guidelines
+│   ├── QUICK_REFERENCE.md .............. Commands & API endpoints cheatsheet
+│   └── PROJECT_SUMMARY.md .............. What was built & statistics
+│
+├── 🐍 DJANGO PROJECT CONFIG
+│   ├── config/
+│   │   ├── __init__.py
+│   │   ├── settings.py ................. Complete Django configuration
+│   │   ├── urls.py ..................... Root URL router (Django + DRF + JWT)
+│   │   ├── celery.py ................... Celery initialization
+│   │   ├── wsgi.py ..................... WSGI server config
+│   │   └── asgi.py ..................... ASGI async server config
+│   │
+│   ├── manage.py ....................... Django management CLI
+│   └── requirements.txt ................ Python dependencies (19 packages)
+│
+├── 👥 APPS - User Management
+│   ├── apps/accounts/
+│   │   ├── __init__.py
+│   │   ├── apps.py ..................... App configuration
+│   │   ├── models.py ................... Extended User model
+│   │   ├── serializers.py .............. Registration, profile serializers
+│   │   ├── views.py .................... Auth & user endpoints
+│   │   ├── urls.py ..................... Account routing
+│   │   └── admin.py .................... Django admin customization
+│   │
+│   └── (Other apps follow similar structure)
+│
+├── 💼 APPS - Job Management
+│   ├── apps/jobs/
+│   │   ├── __init__.py
+│   │   ├── apps.py ..................... App configuration
+│   │   ├── models.py ................... Job & JobLog models (with enums)
+│   │   ├── serializers.py .............. Job serializers (7 variants)
+│   │   ├── views.py .................... Job ViewSet with full CRUD
+│   │   ├── urls.py ..................... Job routing
+│   │   └── admin.py .................... Job admin with badges & filters
+│   │
+│   └── apps/__init__.py
+│
+├── ⚙️ CELERY - ASYNC JOB PROCESSING
+│   ├── tasks/
+│   │   ├── __init__.py
+│   │   └── job_tasks.py ................ Celery tasks (5 types)
+│   │                              ├── process_job_task() [main]
+│   │                              ├── generate_report()
+│   │                              ├── send_email_task()
+│   │                              ├── process_image_metadata()
+│   │                              └── data_cleanup_task()
+│   │
+│   ├── services/
+│   │   └── __init__.py ................. (Ready for business logic)
+│   │
+│   └── utils/
+│       ├── __init__.py
+│       ├── logging.py .................. Logging utilities
+│       └── helpers.py .................. Helper functions
+│
+├── 🧪 TESTING & QUALITY ASSURANCE
+│   ├── tests/
+│   │   ├── __init__.py
+│   │   ├── test_models.py .............. Model tests (User, Job, JobLog)
+│   │   ├── test_api.py ................. API endpoint tests
+│   │   └── test_tasks.py ............... Celery task tests
+│   │
+│   ├── conftest.py ..................... Pytest fixtures & configuration
+│   └── pytest.ini ...................... Pytest settings
+│
+├── 🐳 DOCKER & CONTAINERIZATION
+│   ├── Dockerfile ...................... Multi-stage Django image
+│   ├── docker-compose.yml .............. Complete stack
+│   │                          ├── Django web service
+│   │                          ├── PostgreSQL database
+│   │                          ├── Redis message broker
+│   │                          ├── Celery worker
+│   │                          └── Celery beat (scheduler)
+│   │
+│   └── .dockerignore ................... Docker build optimization
+│
+├── ⚙️ CONFIGURATION FILES
+│   ├── .env.example .................... Environment variable template
+│   ├── .env ............................ (Created from .env.example)
+│   ├── .gitignore ...................... Git ignore rules
+│   │
+│   ├── startup.sh ...................... Automated startup script
+│   │                          ├── ./startup.sh docker
+│   │                          └── ./startup.sh dev
+│   │
+│   ├── logs/
+│   │   ├── .gitkeep .................... Ensure logs dir tracked
+│   │   ├── taskflow.log ................ Main application logs
+│   │   └── celery.log .................. Celery worker logs
+│   │
+│   └── db/ ............................ (Created at runtime - database files)
+│
+└── 📊 PROJECT STATISTICS
+    ├── Files: 40+
+    ├── Python Code: 3000+ lines
+    ├── Test Cases: 20+
+    ├── API Endpoints: 15+
+    ├── Models: 3 (User, Job, JobLog)
+    ├── Serializers: 7
+    ├── ViewSets: 2
+    ├── Celery Tasks: 5
+    └── Job Types: 5
+
+
+KEY FILES QUICK NAVIGATION
+══════════════════════════════════════════════════════════════════
+
+📖 START HERE
+└─ INDEX.md .............................. Navigation guide to all files
+└─ SETUP_GUIDE.md ....................... Installation instructions
+
+🏗️ UNDERSTAND THE SYSTEM
+├─ PROJECT_SUMMARY.md ................... What's included
+├─ ARCHITECTURE.md ...................... System design
+└─ README.md ............................ Full documentation
+
+🔌 USE THE API
+├─ API_DOCUMENTATION.md ................. All endpoints with examples
+├─ QUICK_REFERENCE.md ................... Commands & endpoints
+└─ http://localhost:8000/api/docs/ .... Live Swagger UI
+
+💻 DEVELOP
+├─ CONTRIBUTING.md ...................... Development guidelines
+├─ tests/test_*.py ...................... Test examples
+└─ config/settings.py ................... Django configuration
+
+⚙️ DEPLOY
+├─ docker-compose.yml ................... Container setup
+├─ Dockerfile ........................... Docker image
+└─ startup.sh ........................... Automated setup
+
+
+WHAT'S IN EACH DIRECTORY
+══════════════════════════════════════════════════════════════════
+
+apps/accounts/   - User registration, login, profile management
+apps/jobs/       - Job CRUD, monitoring, statistics
+config/          - Django & Celery configuration
+tasks/           - Background job processing with Celery
+utils/           - Helper functions and logging
+services/        - Business logic (expandable)
+tests/           - Unit and integration tests
+logs/            - Application logs (created at runtime)
+
+
+QUICK COMMAND REFERENCE
+══════════════════════════════════════════════════════════════════
+
+Docker Quick Start:
+  docker-compose up -d
+
+Setup Development:
+  python -m venv venv
+  source venv/bin/activate
+  pip install -r requirements.txt
+  python manage.py migrate
+
+Run Tests:
+  pytest tests/
+
+View API:
+  http://localhost:8000/api/docs/
+
+Admin Panel:
+  http://localhost:8000/admin/
+
+
+TYPICAL FILE PURPOSES
+══════════════════════════════════════════════════════════════════
+
+models.py .............. Database models and relationships
+serializers.py ......... API request/response validation
+views.py ............... API endpoints and business logic
+urls.py ................ URL routing
+admin.py ............... Django admin interface
+tasks.py ............... Celery background jobs
+settings.py ............ Django configuration
+conftest.py ............ Test configuration & fixtures
+
+
+DEPLOYMENT ARTIFACTS
+══════════════════════════════════════════════════════════════════
+
+Production-Ready:
+  ✓ Docker & docker-compose setup
+  ✓ Environment variable configuration
+  ✓ Database migrations
+  ✓ Logging configuration
+  ✓ Security settings
+  ✓ Admin interface
+  ✓ API documentation
+  ✓ Test suite
+
+
+═══════════════════════════════════════════════════════════════════
+
+For detailed information:
+  1. Read INDEX.md for navigation
+  2. Read SETUP_GUIDE.md to get started
+  3. Read QUICK_REFERENCE.md for commands
+  4. Visit http://localhost:8000/api/docs/ for interactive API
+
+Happy coding! 🚀
